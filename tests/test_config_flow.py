@@ -72,6 +72,23 @@ async def test_user_flow(hass: HomeAssistant):
     }
 
 
+async def test_user_flow_no_massif(hass: HomeAssistant):
+    """Abort when the API returns no massif, instead of an empty form."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    with patch(
+        "custom_components.meteofrance_montagne.config_flow."
+        "MeteoFranceMontagneApi.list_massif",
+        AsyncMock(return_value={}),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_TOKEN: TOKEN}
+        )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "no_massif"
+
+
 @pytest.mark.parametrize(
     ("error", "reason"),
     [

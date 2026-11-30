@@ -10,10 +10,10 @@
                 }
             },
             "department": {
-                "title": "Mountain Range Selection",
-                "description": "Select the mountain range (Alpes du Nord, Pyrénées…) where the massif you want to monitor is located.",
+                "title": "Region Selection",
+                "description": "Select the region (Alpes du Nord, Pyrénées…) of the mountain range you want to monitor.",
                 "data": {
-                    "department": "Mountain range"
+                    "department": "Region"
                 }
             },
             "massif": {
@@ -53,6 +53,7 @@
         "abort": {
             "single_instance_allowed": "Météo-France Montagne is already configured. To add a mountain range, use the \"Add mountain range\" button on the integration page.",
             "cannot_connect": "Unable to fetch the mountain range list from the Météo-France API. Try again later.",
+            "no_massif": "The Météo-France API returned no mountain range. Its format may have changed: please report it on the issue tracker of the integration.",
             "invalid_auth": "The API token is not valid. Make sure you copied the complete token from the Météo-France portal.",
             "reconfigure_successful": "The API token has been successfully updated. All your mountain ranges will now use this new token.",
             "reauth_successful": "The API token has been successfully updated. All your mountain ranges will now use this new token."
@@ -67,10 +68,10 @@
             },
             "step": {
                 "department": {
-                    "title": "Mountain Range Selection",
-                    "description": "Select the mountain range (Alpes du Nord, Pyrénées…) where the massif you want to monitor is located.",
+                    "title": "Region Selection",
+                    "description": "Select the region (Alpes du Nord, Pyrénées…) of the mountain range you want to monitor.",
                     "data": {
-                        "department": "Mountain range"
+                        "department": "Region"
                     }
                 },
                 "massif": {
@@ -98,6 +99,7 @@
             "abort": {
                 "already_configured": "This mountain range is already configured in Home Assistant. You cannot add it twice.",
                 "cannot_connect": "Unable to fetch the mountain range or station list from Météo-France. Try again later.",
+                "no_massif": "The Météo-France API returned no mountain range. Its format may have changed: please report it on the issue tracker of the integration.",
                 "invalid_auth": "The API token is not valid. Make sure you copied the complete token from the Météo-France portal.",
                 "no_station": "No station of the nivo-meteorological network observes in the {massif} mountain range.",
                 "reconfigure_successful": "The stations of the mountain range have been updated."

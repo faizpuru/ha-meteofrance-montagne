@@ -159,6 +159,10 @@ class MassifSelectionMixin[_ResultT: FlowResult[Any, Any]](FlowHandler[Any, _Res
         except Exception as err:  # pylint: disable=broad-except
             _LOGGER.error("Error fetching departments: %s", err)
             return self.async_abort(reason="cannot_connect")
+        if not self._departments_data:
+            # The API changed the properties of the massifs again
+            _LOGGER.error("No massif in the answer of the Météo-France API")
+            return self.async_abort(reason="no_massif")
 
         return self.async_show_form(
             step_id="department",
