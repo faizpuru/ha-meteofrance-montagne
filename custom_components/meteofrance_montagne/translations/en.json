@@ -10,10 +10,10 @@
                 }
             },
             "department": {
-                "title": "Department Selection",
-                "description": "Select the department where the mountain range you want to monitor is located.",
+                "title": "Mountain Range Selection",
+                "description": "Select the mountain range (Alpes du Nord, Pyrénées…) where the massif you want to monitor is located.",
                 "data": {
-                    "department": "Department"
+                    "department": "Mountain range"
                 }
             },
             "massif": {
@@ -67,10 +67,10 @@
             },
             "step": {
                 "department": {
-                    "title": "Department Selection",
-                    "description": "Select the department where the mountain range you want to monitor is located.",
+                    "title": "Mountain Range Selection",
+                    "description": "Select the mountain range (Alpes du Nord, Pyrénées…) where the massif you want to monitor is located.",
                     "data": {
-                        "department": "Department"
+                        "department": "Mountain range"
                     }
                 },
                 "massif": {

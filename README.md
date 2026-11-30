@@ -59,7 +59,7 @@ Intégration Home Assistant pour consulter les **Bulletins d'estimation du Risqu
 2. Cliquez sur **"Ajouter une intégration"**
 3. Recherchez **"Météo-France Montagne"**
 4. Entrez votre **token API Météo-France**
-5. Sélectionnez le **département** puis le **massif** à surveiller
+5. Sélectionnez la **chaîne de montagnes** puis le **massif** à surveiller
 6. Cochez si vous le souhaitez des **stations d'observation** du massif
 
 Chaque massif apparaît comme un appareil qui regroupe ses 20 entités.
@@ -68,7 +68,7 @@ Chaque massif apparaît comme un appareil qui regroupe ses 20 entités.
 
 1. Allez dans **Paramètres > Appareils et Services > Météo-France Montagne**
 2. Cliquez sur **"Ajouter un massif"**
-3. Sélectionnez un département puis un massif
+3. Sélectionnez une chaîne de montagnes puis un massif
 4. Cochez si vous le souhaitez des stations d'observation du massif
 
 Pour retirer un massif, supprimez-le depuis la même page : ses entités sont supprimées avec lui.

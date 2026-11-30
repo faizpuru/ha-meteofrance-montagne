@@ -10,10 +10,10 @@
                 }
             },
             "department": {
-                "title": "Choix du département",
-                "description": "Sélectionnez le département dans lequel se trouve le massif que vous souhaitez surveiller.",
+                "title": "Choix de la chaîne",
+                "description": "Sélectionnez la chaîne de montagnes (Alpes du Nord, Pyrénées…) dans laquelle se trouve le massif que vous souhaitez surveiller.",
                 "data": {
-                    "department": "Département"
+                    "department": "Chaîne de montagnes"
                 }
             },
             "massif": {
@@ -67,10 +67,10 @@
             },
             "step": {
                 "department": {
-                    "title": "Choix du département",
-                    "description": "Sélectionnez le département dans lequel se trouve le massif que vous souhaitez surveiller.",
+                    "title": "Choix de la chaîne",
+                    "description": "Sélectionnez la chaîne de montagnes (Alpes du Nord, Pyrénées…) dans laquelle se trouve le massif que vous souhaitez surveiller.",
                     "data": {
-                        "department": "Département"
+                        "department": "Chaîne de montagnes"
                     }
                 },
                 "massif": {

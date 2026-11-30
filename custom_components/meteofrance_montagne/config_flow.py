@@ -120,7 +120,7 @@ def _station_names(
 
 
 class MassifSelectionMixin[_ResultT: FlowResult[Any, Any]](FlowHandler[Any, _ResultT, Any]):
-    """Department, massif then stations selection, shared by the config and subentry flows."""
+    """Mountain range (or department), massif then stations selection, shared by the config and subentry flows."""
 
     _departments_data: dict[str, list[Massif]]
     _selected_department: str
