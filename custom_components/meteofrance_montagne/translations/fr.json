@@ -10,10 +10,10 @@
                 }
             },
             "department": {
-                "title": "Choix du département",
-                "description": "Sélectionnez le département dans lequel se trouve le massif que vous souhaitez surveiller.",
+                "title": "Choix de la chaîne",
+                "description": "Sélectionnez la chaîne de montagnes (Alpes du Nord, Pyrénées…) dans laquelle se trouve le massif que vous souhaitez surveiller.",
                 "data": {
-                    "department": "Département"
+                    "department": "Chaîne de montagnes"
                 }
             },
             "massif": {
@@ -53,6 +53,7 @@
         "abort": {
             "single_instance_allowed": "Météo-France Montagne est déjà configuré. Pour ajouter un massif, utilisez le bouton « Ajouter un massif » sur la page de l'intégration.",
             "cannot_connect": "Impossible de récupérer la liste des massifs auprès de l'API Météo-France. Réessayez plus tard.",
+            "no_massif": "L'API Météo-France n'a renvoyé aucun massif. Son format a peut-être changé : signalez-le sur le suivi des problèmes de l'intégration.",
             "invalid_auth": "Le jeton d'API n'est pas valide. Vérifiez que vous avez bien copié le jeton complet depuis le portail Météo-France.",
             "reconfigure_successful": "Le jeton d'API a été mis à jour avec succès. Tous vos massifs utiliseront désormais ce nouveau jeton.",
             "reauth_successful": "Le jeton d'API a été mis à jour avec succès. Tous vos massifs utiliseront désormais ce nouveau jeton."
@@ -67,10 +68,10 @@
             },
             "step": {
                 "department": {
-                    "title": "Choix du département",
-                    "description": "Sélectionnez le département dans lequel se trouve le massif que vous souhaitez surveiller.",
+                    "title": "Choix de la chaîne",
+                    "description": "Sélectionnez la chaîne de montagnes (Alpes du Nord, Pyrénées…) dans laquelle se trouve le massif que vous souhaitez surveiller.",
                     "data": {
-                        "department": "Département"
+                        "department": "Chaîne de montagnes"
                     }
                 },
                 "massif": {
@@ -98,6 +99,7 @@
             "abort": {
                 "already_configured": "Ce massif est déjà configuré dans Home Assistant. Vous ne pouvez pas l'ajouter deux fois.",
                 "cannot_connect": "Impossible de récupérer la liste des massifs ou des stations auprès de Météo-France. Réessayez plus tard.",
+                "no_massif": "L'API Météo-France n'a renvoyé aucun massif. Son format a peut-être changé : signalez-le sur le suivi des problèmes de l'intégration.",
                 "invalid_auth": "Le jeton d'API n'est pas valide. Vérifiez que vous avez bien copié le jeton complet depuis le portail Météo-France.",
                 "no_station": "Aucune station du réseau nivo-météorologique n'observe dans le massif {massif}.",
                 "reconfigure_successful": "Les stations du massif ont été mises à jour."
