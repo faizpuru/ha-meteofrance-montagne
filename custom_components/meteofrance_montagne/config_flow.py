@@ -20,6 +20,9 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
 )
 from homeassistant.util import dt as dt_util
 from meteofrance_montagne import (
@@ -49,7 +52,9 @@ except ImportError:  # Home Assistant < 2026.9
 
 _LOGGER = logging.getLogger(__name__)
 
-TOKEN_SCHEMA = vol.Schema({vol.Required(CONF_TOKEN): str})
+TOKEN_SCHEMA = vol.Schema({
+    vol.Required(CONF_TOKEN): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+})
 
 
 async def _async_validate_token(hass: HomeAssistant, token: str) -> dict[str, str]:

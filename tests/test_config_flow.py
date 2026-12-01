@@ -5,6 +5,7 @@ import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.selector import TextSelectorType
 from meteofrance_montagne import (
     MeteoFranceMontagneApiError,
     MeteoFranceMontagneAuthError,
@@ -70,6 +71,15 @@ async def test_user_flow(hass: HomeAssistant):
         CONF_MASSIF_NAME: MASSIF_NAME,
         CONF_STATIONS: {},
     }
+
+
+async def test_token_hidden(hass: HomeAssistant):
+    """Hide the API token as a password in the form."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    token_selector = result["data_schema"].schema[CONF_TOKEN]
+    assert token_selector.config["type"] == TextSelectorType.PASSWORD
 
 
 async def test_user_flow_no_massif(hass: HomeAssistant):
