@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
-from datetime import date, datetime
 import logging
 import re
 from typing import Any
@@ -220,11 +219,7 @@ def _enneigement_attrs(orientation: str) -> Callable[[Bulletin], dict[str, Any]]
     return attrs_fn
 
 
-def _parse_day(value: str) -> date | None:
-    try:
-        return datetime.fromisoformat(value).date()
-    except ValueError:
-        return None
+_NEIGE_FRAICHE_ANALYSE_COUNT = 4
 
 
 def _neige_fraiche_split(
@@ -232,18 +227,13 @@ def _neige_fraiche_split(
 ) -> tuple[list[NeigeFraicheJour], list[NeigeFraicheJour]]:
     """Split the 24h fresh snow measures into analyses and forecasts.
 
-    Each measure covers 06 UTC to 06 UTC the next day, starting on its date:
-    the ones starting on the bulletin day or later are forecasts.
+    The bulletin contains 6 measures: the first 4 are analysed values and
+    the last 2 are forecasts. The spec does not mark individual entries, but
+    the BSH history (observations only) confirms the boundary: the entry
+    dated on the bulletin day is an analysis, not a forecast.
     """
-    bulletin_day = _parse_day(bulletin.date_bulletin)
-    analyses, previsions = [], []
-    for mesure in bulletin.neige_fraiche.mesures:
-        day = _parse_day(mesure.date)
-        if bulletin_day and day and day >= bulletin_day:
-            previsions.append(mesure)
-        else:
-            analyses.append(mesure)
-    return analyses, previsions
+    mesures = list(bulletin.neige_fraiche.mesures)
+    return mesures[:_NEIGE_FRAICHE_ANALYSE_COUNT], mesures[_NEIGE_FRAICHE_ANALYSE_COUNT:]
 
 
 def _mesure_attrs(mesure: NeigeFraicheJour) -> dict[str, Any]:
