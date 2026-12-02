@@ -65,13 +65,16 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def _clean_text(value: str | None) -> str:
-    """Flatten a multiline text from the bulletin."""
-    return (value or "").replace("\n", " ").strip()
+    """Tidy a text from the bulletin, keeping its paragraphs and lists."""
+    text = "\n".join(line.strip() for line in (value or "").splitlines())
+    # At most one blank line between paragraphs
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
 def _first_sentence(value: str | None, attribute: str) -> str | None:
     """Return the first sentence of a text, short enough for a state."""
-    if not (text := _clean_text(value)):
+    # A state holds a single line
+    if not (text := " ".join((value or "").split())):
         return None
     # Sentences are sometimes glued: "non skiable.Enneigement : ..."
     text = re.split(r"(?<=[.!?])\s+|(?<=[a-zà-ÿ][.!?])(?=[A-ZÀ-Ý])", text, maxsplit=1)[0]
@@ -147,7 +150,7 @@ def _risque_attrs(bulletin: Bulletin) -> dict[str, Any]:
         f"pentes_dangereuses_{orientation}": dangerous
         for orientation, dangerous in risque.pentes.orientations.items()
     })
-    attrs["pentes_commentaire"] = risque.pentes.commentaire
+    attrs["pentes_commentaire"] = _clean_text(risque.pentes.commentaire)
 
     attrs["historique"] = [
         # No risk on the days without bulletin
@@ -353,7 +356,7 @@ def _meteo_attrs(bulletin: Bulletin) -> dict[str, Any]:
         "date_echeance": _echeance_attrs(bulletin)["date_echeance"],
         "altitude_vent_1_m": meteo.altitude_vent_1,
         "altitude_vent_2_m": meteo.altitude_vent_2,
-        "commentaire": meteo.commentaire,
+        "commentaire": _clean_text(meteo.commentaire),
         "echeances": [_clean_echeance(e) for e in meteo.echeances],
         "echeances_historique": [_clean_echeance(e) for e in meteo.echeances_historique],
         "last_update": bulletin.date_bulletin,
@@ -529,7 +532,7 @@ SENSOR_TYPES: tuple[MeteoFranceMontagneSensorEntityDescription, ...] = (
         icon="mdi:snowflake-variant",
         value_fn=lambda bulletin: _first_sentence(bulletin.qualite, "texte_complet"),
         attrs_fn=lambda bulletin: {
-            "texte_complet": bulletin.qualite,
+            "texte_complet": _clean_text(bulletin.qualite),
             "last_update": bulletin.date_bulletin,
         },
     ),

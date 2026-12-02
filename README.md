@@ -100,6 +100,8 @@ Pour chaque massif configuré, l'intégration crée **12 sensors**, **1 binary s
 
 ### 📊 Sensors
 
+Les attributs de texte (commentaires, analyse de la stabilité, qualité de la neige…) gardent les retours à la ligne du bulletin, qui séparent ses paragraphes et ses listes. Les états tiennent sur une ligne.
+
 #### 1. Risque Avalanche (`sensor.{massif}_risque_avalanche`)
 - **État** : Niveau de risque sur l'échelle européenne, de `1` à `5`. L'interface l'affiche en texte (Faible, Limité, Marqué, Fort, Très fort).
 - **Image** : Pictogramme officiel du niveau de risque
