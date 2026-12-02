@@ -1,6 +1,7 @@
 {
   "domain": "meteofrance_montagne",
   "name": "Météo-France Montagne",
+  "categories": ["weather_alerts.public_warnings", "weather_alerts.forecasts"],
   "codeowners": [
     "@faizpuru"
   ],
