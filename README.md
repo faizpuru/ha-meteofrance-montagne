@@ -190,14 +190,15 @@ Pour chaque massif configuré, l'intégration crée **12 sensors**, **1 binary s
 - **Classe** : Distance (CENTIMETERS)
 - **Attributs** :
   - `min_cm` : Valeur basse de la fourchette de la dernière analyse
+  - `pluie_mm` : Pluie tombée lors de la dernière analyse (en mm), sans valeur quand le bulletin ne la donne pas
   - `date_mesure` : Date de la dernière analyse
   - `previsions` : Neige fraîche prévue pour le lendemain et le surlendemain du bulletin (même format que `mesures`)
   - `altitude_mesure_m` : Altitude de mesure
   - `mesures` : Liste des cumuls de neige fraîche (4 analyses puis 2 prévisions)
     ```json
     [
-      {"date": "2025-11-18", "min_cm": 5, "max_cm": 10},
-      {"date": "2025-11-19", "min_cm": 2, "max_cm": 8}
+      {"date": "2025-11-18", "min_cm": 5, "max_cm": 10, "pluie_mm": 0},
+      {"date": "2025-11-19", "min_cm": 2, "max_cm": 8, "pluie_mm": 2}
     ]
     ```
   - `last_update`

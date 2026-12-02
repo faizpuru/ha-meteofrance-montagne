@@ -48,6 +48,7 @@
         "error": {
             "cannot_connect": "Impossible de se connecter à l'API Météo-France. Vérifiez votre connexion internet et que le jeton API est valide.",
             "invalid_auth": "Le jeton d'API n'est pas valide. Vérifiez que vous avez bien copié le jeton complet depuis le portail Météo-France.",
+            "not_subscribed": "Le jeton d'API est valide mais n'est pas abonné à l'API des bulletins d'avalanche (DonneesPubliquesBRA). Abonnez-vous à cette API sur le portail Météo-France.",
             "unknown": "Une erreur inconnue s'est produite. Consultez les logs de Home Assistant pour plus de détails."
         },
         "abort": {
@@ -55,6 +56,7 @@
             "cannot_connect": "Impossible de récupérer la liste des massifs auprès de l'API Météo-France. Réessayez plus tard.",
             "no_massif": "L'API Météo-France n'a renvoyé aucun massif. Son format a peut-être changé : signalez-le sur le suivi des problèmes de l'intégration.",
             "invalid_auth": "Le jeton d'API n'est pas valide. Vérifiez que vous avez bien copié le jeton complet depuis le portail Météo-France.",
+            "not_subscribed": "Le jeton d'API est valide mais n'est pas abonné à l'API des bulletins d'avalanche (DonneesPubliquesBRA). Abonnez-vous à cette API sur le portail Météo-France.",
             "reconfigure_successful": "Le jeton d'API a été mis à jour avec succès. Tous vos massifs utiliseront désormais ce nouveau jeton.",
             "reauth_successful": "Le jeton d'API a été mis à jour avec succès. Tous vos massifs utiliseront désormais ce nouveau jeton."
         }
@@ -101,6 +103,7 @@
                 "cannot_connect": "Impossible de récupérer la liste des massifs ou des stations auprès de Météo-France. Réessayez plus tard.",
                 "no_massif": "L'API Météo-France n'a renvoyé aucun massif. Son format a peut-être changé : signalez-le sur le suivi des problèmes de l'intégration.",
                 "invalid_auth": "Le jeton d'API n'est pas valide. Vérifiez que vous avez bien copié le jeton complet depuis le portail Météo-France.",
+                "not_subscribed": "Le jeton d'API est valide mais n'est pas abonné à l'API des bulletins d'avalanche (DonneesPubliquesBRA). Abonnez-vous à cette API sur le portail Météo-France.",
                 "no_station": "Aucune station du réseau nivo-météorologique n'observe dans le massif {massif}.",
                 "reconfigure_successful": "Les stations du massif ont été mises à jour."
             }

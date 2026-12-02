@@ -236,6 +236,7 @@ def _mesure_attrs(mesure: NeigeFraicheJour) -> dict[str, Any]:
         "date": mesure.date,
         "min_cm": mesure.min,
         "max_cm": mesure.max,
+        "pluie_mm": mesure.pluie,
     }
 
 
@@ -250,6 +251,7 @@ def _neige_fraiche_attrs(bulletin: Bulletin) -> dict[str, Any]:
     derniere = analyses[-1] if analyses else None
     return {
         "min_cm": derniere.min if derniere else None,
+        "pluie_mm": derniere.pluie if derniere else None,
         "date_mesure": derniere.date if derniere else None,
         "previsions": [_mesure_attrs(mesure) for mesure in previsions],
         "altitude_mesure_m": neige.altitude_ss,
