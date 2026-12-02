@@ -5,8 +5,9 @@ from datetime import timedelta, datetime
 import logging
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 import aiohttp
@@ -37,6 +38,14 @@ def parse_bulletin_time(value: str) -> datetime:
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=dt_util.get_time_zone("Europe/Paris"))
     return dt_util.as_utc(parsed)
+
+
+def _valid_until(bulletin: Bulletin) -> datetime | None:
+    """Return the end of the validity of a bulletin, None if unreadable."""
+    try:
+        return parse_bulletin_time(bulletin.date_validite)
+    except ValueError:
+        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +79,8 @@ class MeteoFranceMontagneDataUpdateCoordinator(DataUpdateCoordinator[MassifData]
         self.updated_at: datetime | None = None
         # Writing and diffusion times of the bulletin whose images were downloaded
         self._published: tuple[datetime, str] | None = None
+        # Timer at the end of the validity of the bulletin
+        self._unsub_expiry: CALLBACK_TYPE | None = None
 
         super().__init__(
             hass,
@@ -97,7 +108,40 @@ class MeteoFranceMontagneDataUpdateCoordinator(DataUpdateCoordinator[MassifData]
         if self.update_interval != timedelta(hours=UPDATE_INTERVAL):
             _LOGGER.info("Bulletins are back for massif %s", self.massif_name)
             self.update_interval = timedelta(hours=UPDATE_INTERVAL)
+        self._schedule_expiry(data.bulletin)
         return data
+
+    def bulletin_valid(self) -> bool:
+        """Return True while the bulletin in memory is valid."""
+        bulletin = self.data.bulletin if self.data else None
+        valid_until = _valid_until(bulletin) if bulletin else None
+        return valid_until is not None and dt_util.utcnow() < valid_until
+
+    def _schedule_expiry(self, bulletin: Bulletin | None) -> None:
+        """Update the entities when the bulletin expires, if updates fail by then."""
+        self._cancel_expiry()
+        if bulletin and (valid_until := _valid_until(bulletin)):
+            self._unsub_expiry = async_track_point_in_utc_time(
+                self.hass, self._async_bulletin_expired, valid_until
+            )
+
+    @callback
+    def _async_bulletin_expired(self, _now: datetime) -> None:
+        """Make the entities unavailable once the kept bulletin expired."""
+        self._unsub_expiry = None
+        # Failed updates in a row do not notify the entities
+        if not self.last_update_success:
+            self.async_update_listeners()
+
+    def _cancel_expiry(self) -> None:
+        if self._unsub_expiry:
+            self._unsub_expiry()
+            self._unsub_expiry = None
+
+    async def async_shutdown(self) -> None:
+        """Cancel the expiry timer."""
+        self._cancel_expiry()
+        await super().async_shutdown()
 
     def _off_season_data(self, message: str) -> MassifData:
         """Return the data of a massif without bulletin, polled less often."""
