@@ -55,6 +55,11 @@ class MeteoFranceMontagneEntity(
         )
 
     @property
+    def available(self) -> bool:
+        """Return True while the last bulletin is valid, even if an update failed."""
+        return self.coordinator.last_update_success or self.coordinator.bulletin_valid()
+
+    @property
     def attribution(self) -> str:
         """Return the credits of the bulletin."""
         bulletin = self.coordinator.data.bulletin if self.coordinator.data else None

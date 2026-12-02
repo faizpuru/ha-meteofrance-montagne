@@ -363,6 +363,7 @@ Météo-France ne publie les bulletins que de début novembre à fin mai. Hors s
 - Vérifiez votre connexion internet
 - Les bulletins Météo-France sont publiés quotidiennement vers **16h**
 - L'intégration se met à jour automatiquement toutes les heures
+- Quand l'API ne répond pas, les entités gardent le dernier bulletin jusqu'à la fin de sa validité, puis deviennent indisponibles
 - Rechargez l'intégration : Paramètres > Appareils et Services > Météo-France Montagne > Recharger
 
 ### Erreur "cannot_connect"

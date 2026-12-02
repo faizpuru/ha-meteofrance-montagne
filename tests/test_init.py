@@ -106,6 +106,32 @@ async def test_setup_one_massif_failing(
     assert hass.states.get(champsaur).state == "3"
 
 
+async def test_keep_valid_bulletin(
+    hass: HomeAssistant, config_entry, mock_call_api, freezer
+):
+    """Keep the last bulletin when the API fails, until the end of its validity."""
+    freezer.move_to("2025-11-21T18:00:00+01:00")
+    await setup_entry(hass, config_entry)
+    registry = er.async_get(hass)
+    risque = registry.async_get_entity_id("sensor", DOMAIN, f"{MASSIF_ID}_risque_max")
+    avis = registry.async_get_entity_id(
+        "binary_sensor", DOMAIN, f"{MASSIF_ID}_avis_risque_fort"
+    )
+    mock_call_api.side_effect = MeteoFranceMontagneApiError("500")
+
+    # The refresh fails, the bulletin is valid until 2025-11-22 18:00
+    freezer.move_to("2025-11-22T09:00:00+01:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(risque).state == "3"
+    assert hass.states.get(avis).state != STATE_UNAVAILABLE
+
+    freezer.move_to("2025-11-22T19:00:00+01:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(risque).state == STATE_UNAVAILABLE
+
+
 async def test_setup_auth_failed(hass: HomeAssistant, config_entry, mock_call_api):
     """Start a reauthentication when the key is rejected."""
     mock_call_api.side_effect = MeteoFranceMontagneAuthError("401")
