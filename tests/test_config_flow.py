@@ -8,6 +8,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from meteofrance_montagne import (
     MeteoFranceMontagneApiError,
     MeteoFranceMontagneAuthError,
+    MeteoFranceMontagneSubscriptionError,
 )
 
 from custom_components.meteofrance_montagne.const import (
@@ -93,6 +94,7 @@ async def test_user_flow_no_massif(hass: HomeAssistant):
     ("error", "reason"),
     [
         (MeteoFranceMontagneAuthError("401"), "invalid_auth"),
+        (MeteoFranceMontagneSubscriptionError("403"), "not_subscribed"),
         (MeteoFranceMontagneApiError("500"), "cannot_connect"),
         (RuntimeError("bug"), "unknown"),
     ],
@@ -175,16 +177,25 @@ async def test_add_massif_already_configured(hass: HomeAssistant, config_entry):
     assert len(config_entry.subentries) == 1
 
 
-async def test_add_massif_invalid_key(hass: HomeAssistant, config_entry, mock_call_api):
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (MeteoFranceMontagneAuthError("401"), "invalid_auth"),
+        (MeteoFranceMontagneSubscriptionError("403"), "not_subscribed"),
+    ],
+)
+async def test_add_massif_invalid_key(
+    hass: HomeAssistant, config_entry, mock_call_api, error, reason
+):
     """Abort the massif selection when the stored key is rejected."""
     config_entry.add_to_hass(hass)
-    mock_call_api.side_effect = MeteoFranceMontagneAuthError("401")
+    mock_call_api.side_effect = error
 
     result = await hass.config_entries.subentries.async_init(
         (config_entry.entry_id, SUBENTRY_TYPE_MASSIF), context={"source": SOURCE_USER}
     )
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "invalid_auth"
+    assert result["reason"] == reason
 
 
 async def test_reconfigure(hass: HomeAssistant, config_entry):

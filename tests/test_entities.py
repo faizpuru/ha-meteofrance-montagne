@@ -112,11 +112,18 @@ async def test_snow(hass: HomeAssistant, config_entry):
     assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == "cm"
     assert state.attributes["date_mesure"] == "2025-11-20T00:00:00"
     assert state.attributes["min_cm"] == 20
+    # Bulletins before 2026 have no rain
+    assert state.attributes["pluie_mm"] is None
     assert [p["date"] for p in state.attributes["previsions"]] == [
         "2025-11-21T00:00:00",
         "2025-11-22T00:00:00",
     ]
-    assert set(state.attributes["historique"][0]) == {"date", "min_cm", "max_cm"}
+    assert set(state.attributes["historique"][0]) == {
+        "date",
+        "min_cm",
+        "max_cm",
+        "pluie_mm",
+    }
 
     state = get_state(hass, "sensor", "stabilite")
     assert state.state == "Neige fraîche"
@@ -356,3 +363,20 @@ async def test_image_not_published(hass: HomeAssistant, config_entry, mock_call_
     with pytest.raises(HomeAssistantError):
         await async_get_image(hass, image_id)
 
+
+@pytest.mark.parametrize(
+    "bulletin_xml", [load_resource("bulletin_2026.xml")], ids=["bulletin_2026"]
+)
+async def test_neige_fraiche_pluie(hass: HomeAssistant, config_entry):
+    """Expose the rain of the fresh snow measures, None when not given."""
+    await setup_entry(hass, config_entry)
+
+    state = get_state(hass, "sensor", "neige_fraiche")
+    assert [mesure["pluie_mm"] for mesure in state.attributes["mesures"]] == [
+        0,
+        0,
+        2,
+        0,
+        None,
+        None,
+    ]

@@ -27,6 +27,7 @@ from meteofrance_montagne import (
     MeteoFranceMontagneApi,
     MeteoFranceMontagneApiError,
     MeteoFranceMontagneAuthError,
+    MeteoFranceMontagneSubscriptionError,
     MeteoFranceNivoApi,
     in_massif,
 )
@@ -58,6 +59,8 @@ async def _async_validate_token(hass: HomeAssistant, token: str) -> dict[str, st
     api = MeteoFranceMontagneApi(session, token)
     try:
         await api.rose_pentes(2)  # Test API call
+    except MeteoFranceMontagneSubscriptionError:
+        return {"base": "not_subscribed"}
     except MeteoFranceMontagneAuthError:
         return {"base": "invalid_auth"}
     except MeteoFranceMontagneApiError as err:
@@ -154,6 +157,8 @@ class MassifSelectionMixin[_ResultT: FlowResult[Any, Any]](FlowHandler[Any, _Res
             session = async_get_clientsession(self.hass)
             api = MeteoFranceMontagneApi(session, self._get_token())
             self._departments_data = await api.list_massif()
+        except MeteoFranceMontagneSubscriptionError:
+            return self.async_abort(reason="not_subscribed")
         except MeteoFranceMontagneAuthError:
             return self.async_abort(reason="invalid_auth")
         except Exception as err:  # pylint: disable=broad-except
@@ -401,6 +406,8 @@ class MassifSubentryFlowHandler(
                 None,
             )
             self._stations = await _async_massif_stations(self.hass, massif)
+        except MeteoFranceMontagneSubscriptionError:
+            return self.async_abort(reason="not_subscribed")
         except MeteoFranceMontagneAuthError:
             return self.async_abort(reason="invalid_auth")
         except Exception as err:  # pylint: disable=broad-except
