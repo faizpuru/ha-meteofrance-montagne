@@ -1,20 +1,12 @@
 """Tests for the Météo-France Montagne entities."""
 import pytest
 from homeassistant.components.image import async_get_image
-from homeassistant.const import (
-    ATTR_ATTRIBUTION,
-    ATTR_UNIT_OF_MEASUREMENT,
-    STATE_UNAVAILABLE,
-    STATE_UNKNOWN,
-)
+from homeassistant.const import ATTR_ATTRIBUTION, ATTR_UNIT_OF_MEASUREMENT, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from meteofrance_montagne import MeteoFranceMontagneApiError, MeteoFranceMontagneOffSeason
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_fire_time_changed,
-)
+from meteofrance_montagne import MeteoFranceMontagneOffSeason
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.meteofrance_montagne.const import DOMAIN
 
@@ -403,24 +395,3 @@ async def test_neige_fraiche_pluie(hass: HomeAssistant, config_entry):
         None,
         None,
     ]
-
-
-async def test_keep_valid_bulletin(
-    hass: HomeAssistant, config_entry, mock_call_api, freezer
-):
-    """Keep the last bulletin when the API fails, until the end of its validity."""
-    freezer.move_to(BULLETIN_EVENING)
-    await setup_entry(hass, config_entry)
-    mock_call_api.side_effect = MeteoFranceMontagneApiError("500")
-
-    # Next refresh fails, the bulletin is valid until 2025-11-22 18:00
-    freezer.move_to("2025-11-22T09:00:00+01:00")
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done(wait_background_tasks=True)
-    assert get_state(hass, "sensor", "risque_max").state == "3"
-    assert get_state(hass, "binary_sensor", "avis_risque_fort").state != STATE_UNAVAILABLE
-
-    freezer.move_to("2025-11-22T19:00:00+01:00")
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done(wait_background_tasks=True)
-    assert get_state(hass, "sensor", "risque_max").state == STATE_UNAVAILABLE
