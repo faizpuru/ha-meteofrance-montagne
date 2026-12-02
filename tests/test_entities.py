@@ -106,7 +106,7 @@ async def test_snow(hass: HomeAssistant, config_entry):
     assert state.state == "600"
     assert state.attributes["niveaux"][0] == {"altitude_m": 1500, "enneigement_cm": 25}
 
-    # Last analysed 24h before the bulletin day, the next ones are forecasts
+    # Always 4 analyses, then 2 forecasts: the 4th entry (2025-11-20) is an analysis
     state = get_state(hass, "sensor", "neige_fraiche")
     assert state.state == "40"
     assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == "cm"
@@ -133,6 +133,21 @@ async def test_snow(hass: HomeAssistant, config_entry):
         "fonds de vallée prenant rapidement de l'épaisseur avec l'altitude."
     )
     assert state.attributes["texte_complet"].startswith(state.state)
+
+
+@pytest.mark.parametrize(
+    "bulletin_xml", [load_resource("bulletin_2026.xml")], ids=["bulletin_2026"]
+)
+async def test_neige_fraiche_bulletin_day(hass: HomeAssistant, config_entry):
+    """Count the measure of the bulletin day as an analysis, as since 2026."""
+    await setup_entry(hass, config_entry)
+
+    state = get_state(hass, "sensor", "neige_fraiche")
+    assert state.attributes["date_mesure"] == "2026-12-01T00:00:00"
+    assert [p["date"] for p in state.attributes["previsions"]] == [
+        "2026-12-02T00:00:00",
+        "2026-12-03T00:00:00",
+    ]
 
 
 @pytest.mark.parametrize(

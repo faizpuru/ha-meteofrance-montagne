@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
-from datetime import date, datetime
 import logging
 import re
 from typing import Any
@@ -220,30 +219,16 @@ def _enneigement_attrs(orientation: str) -> Callable[[Bulletin], dict[str, Any]]
     return attrs_fn
 
 
-def _parse_day(value: str) -> date | None:
-    try:
-        return datetime.fromisoformat(value).date()
-    except ValueError:
-        return None
-
-
 def _neige_fraiche_split(
     bulletin: Bulletin,
 ) -> tuple[list[NeigeFraicheJour], list[NeigeFraicheJour]]:
     """Split the 24h fresh snow measures into analyses and forecasts.
 
-    Each measure covers 06 UTC to 06 UTC the next day, starting on its date:
-    the ones starting on the bulletin day or later are forecasts.
+    The spec lists 4 analyses then 2 forecasts. Each measure covers 24h up to
+    06 UTC on its date, so the one of the bulletin day is already observed.
     """
-    bulletin_day = _parse_day(bulletin.date_bulletin)
-    analyses, previsions = [], []
-    for mesure in bulletin.neige_fraiche.mesures:
-        day = _parse_day(mesure.date)
-        if bulletin_day and day and day >= bulletin_day:
-            previsions.append(mesure)
-        else:
-            analyses.append(mesure)
-    return analyses, previsions
+    mesures = list(bulletin.neige_fraiche.mesures)
+    return mesures[:4], mesures[4:]
 
 
 def _mesure_attrs(mesure: NeigeFraicheJour) -> dict[str, Any]:
