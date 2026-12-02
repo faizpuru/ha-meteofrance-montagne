@@ -102,7 +102,7 @@ Pour chaque massif configuré, l'intégration crée **12 sensors**, **1 binary s
 
 Les attributs de texte (commentaires, analyse de la stabilité, qualité de la neige…) gardent les retours à la ligne du bulletin, qui séparent ses paragraphes et ses listes. Les états tiennent sur une ligne.
 
-Les capteurs à liste de valeurs (risque, stabilité, météo, temps observé, neige en surface) ont pour état le code de Météo-France, que Home Assistant affiche traduit. Dans une automatisation, comparez le code (`"61"`) ; dans un message, affichez le texte avec `state_translated()`.
+Les capteurs à liste de valeurs (risque, stabilité, météo, temps observé, neige en surface) ont pour état le code de Météo-France, que Home Assistant affiche traduit. Dans une automatisation, comparez le code (`"61"`) ; dans un message, affichez le texte avec `state_translated()`. Les codes et leurs libellés sont listés dans [États des capteurs à liste de valeurs](#-états-des-capteurs-à-liste-de-valeurs).
 
 #### 1. Risque Avalanche (`sensor.{massif}_risque_avalanche`)
 - **État** : Niveau de risque sur l'échelle européenne, de `1` à `5`. L'interface l'affiche en texte (Faible, Limité, Marqué, Fort, Très fort).
@@ -292,6 +292,231 @@ Tous les sensors ont les attributs :
 Une valeur que l'observateur n'a pas relevée reste vide. Le risque observé est l'avis de l'observateur sur place, pas celui du bulletin.
 
 > Les identifiants ci-dessus sont ceux d'une installation en français. Les installations existantes gardent leurs identifiants.
+
+### 🔢 États des capteurs à liste de valeurs
+
+L'état de ces capteurs est un code de Météo-France. Home Assistant l'affiche traduit ; une automatisation compare le code, un message affiche le texte avec `state_translated()`.
+
+<details>
+<summary><b>Risque avalanche, risque prévu et risque observé</b> (5 états)</summary>
+
+`sensor.{massif}_risque_avalanche`, `sensor.{massif}_risque_avalanche_prevision`, `sensor.{station}_risque_avalanche_observe`
+
+| Code | Français | English |
+|---|---|---|
+| `1` | Faible | Low |
+| `2` | Limité | Moderate |
+| `3` | Marqué | Considerable |
+| `4` | Fort | High |
+| `5` | Très fort | Very high |
+
+</details>
+
+<details>
+<summary><b>Stabilité du manteau neigeux</b> (6 états)</summary>
+
+`sensor.{massif}_stabilite_du_manteau_neigeux` : situations avalancheuses typiques (SAT)
+
+| Code | Français | English |
+|---|---|---|
+| `1` | Neige fraîche | New snow |
+| `2` | Neige ventée | Wind slab |
+| `3` | Couche fragile persistante | Persistent weak layers |
+| `4` | Neige humide | Wet snow |
+| `5` | Neige glissante | Gliding snow |
+| `6` | Pas de situation avalancheuse typique prédominante | No distinct avalanche problem |
+
+</details>
+
+<details>
+<summary><b>Météo</b> (45 états)</summary>
+
+`sensor.{massif}_meteo` : temps sensible des prévisions
+
+| Code | Français | English |
+|---|---|---|
+| `0` | Clair | Clear |
+| `1` | Peu nuageux | Partly cloudy |
+| `2` | Nuageux | Cloudy |
+| `3` | Très nuageux | Very cloudy |
+| `4` | Couvert | Overcast |
+| `5` | Variable | Variable |
+| `6` | Voilé | Veiled sky |
+| `7` | Mer de nuages | Sea of clouds |
+| `30` | Brume/brouillard | Mist or fog |
+| `31` | Brume | Mist |
+| `32` | Brouillard | Fog |
+| `33` | Brouillard dense | Dense fog |
+| `38` | Brouillard givrant | Freezing fog |
+| `39` | Brouillard givrant dense | Dense freezing fog |
+| `40` | Bruine | Drizzle |
+| `49` | Bruine verglaçante | Freezing drizzle |
+| `50` | Pluie | Rain |
+| `51` | Pluie faible | Light rain |
+| `52` | Pluie modérée | Moderate rain |
+| `53` | Pluie forte | Heavy rain |
+| `58` | Pluie et neige mêlées | Rain and snow mixed |
+| `59` | Pluie verglaçante | Freezing rain |
+| `60` | Neige | Snow |
+| `61` | Neige faible | Light snow |
+| `62` | Neige modérée | Moderate snow |
+| `63` | Neige forte | Heavy snow |
+| `70` | Averses | Showers |
+| `71` | Rares averses | Isolated showers |
+| `72` | Rares averses avec ciel couvert | Isolated showers with overcast sky |
+| `73` | Averses avec ciel couvert | Showers with overcast sky |
+| `77` | Averses de pluie et neige mêlées | Rain and snow showers |
+| `78` | Averses de pluie et neige mêlées avec ciel couvert | Rain and snow showers with overcast sky |
+| `80` | Averses de neige | Snow showers |
+| `81` | Rares averses de neige | Isolated snow showers |
+| `82` | Rares averses de neige avec ciel couvert | Isolated snow showers with overcast sky |
+| `83` | Averses de neige avec ciel couvert | Snow showers with overcast sky |
+| `84` | Averses de grésil | Snow pellet showers |
+| `85` | Averses de grêle | Hail showers |
+| `90` | Orages | Thunderstorms |
+| `91` | Orages possibles | Possible thunderstorms |
+| `92` | Averses orageuses | Thundery showers |
+| `93` | Orages avec pluie | Thunderstorms with rain |
+| `97` | Orages avec neige | Thunderstorms with snow |
+| `98` | Orages avec grêle | Thunderstorms with hail |
+| `99` | Orages violents | Severe thunderstorms |
+
+</details>
+
+<details>
+<summary><b>Temps observé</b> (106 états)</summary>
+
+`sensor.{station}_temps_observe` : codes OMM du temps présent, sinon nébulosité en octas (`nebulosite_0` à `nebulosite_9`)
+
+| Code | Français | English |
+|---|---|---|
+| `4` | Fumée | Smoke |
+| `5` | Brume sèche | Haze |
+| `6` | Poussière en suspension | Dust in suspension |
+| `7` | Poussière ou sable soulevés | Raised dust or sand |
+| `8` | Tourbillons de poussière | Dust whirls |
+| `9` | Tempête de poussière en vue | Duststorm in sight |
+| `10` | Brume | Mist |
+| `11` | Bancs de brouillard bas | Patches of shallow fog |
+| `12` | Brouillard bas | Shallow fog |
+| `13` | Éclairs | Lightning |
+| `14` | Précipitations en vue | Precipitation within sight |
+| `15` | Précipitations au loin | Distant precipitation |
+| `16` | Précipitations à proximité | Nearby precipitation |
+| `17` | Orage sans précipitations | Thunderstorm without precipitation |
+| `18` | Grains | Squalls |
+| `19` | Trombe | Funnel cloud |
+| `20` | Bruine récente | Recent drizzle |
+| `21` | Pluie récente | Recent rain |
+| `22` | Neige récente | Recent snow |
+| `23` | Pluie et neige récentes | Recent rain and snow |
+| `24` | Précipitations verglaçantes récentes | Recent freezing precipitation |
+| `25` | Averses de pluie récentes | Recent rain showers |
+| `26` | Averses de neige récentes | Recent snow showers |
+| `27` | Averses de grêle récentes | Recent hail showers |
+| `28` | Brouillard récent | Recent fog |
+| `29` | Orage récent | Recent thunderstorm |
+| `30` | Tempête de poussière | Duststorm |
+| `31` | Tempête de poussière | Duststorm |
+| `32` | Tempête de poussière | Duststorm |
+| `33` | Forte tempête de poussière | Severe duststorm |
+| `34` | Forte tempête de poussière | Severe duststorm |
+| `35` | Forte tempête de poussière | Severe duststorm |
+| `36` | Chasse-neige basse | Drifting snow |
+| `37` | Forte chasse-neige basse | Heavy drifting snow |
+| `38` | Chasse-neige élevée | Blowing snow |
+| `39` | Forte chasse-neige élevée | Heavy blowing snow |
+| `40` | Brouillard au loin | Distant fog |
+| `41` | Bancs de brouillard | Fog patches |
+| `42` | Brouillard en diminution | Fog thinning |
+| `43` | Brouillard en diminution | Fog thinning |
+| `44` | Brouillard | Fog |
+| `45` | Brouillard | Fog |
+| `46` | Brouillard en augmentation | Fog thickening |
+| `47` | Brouillard en augmentation | Fog thickening |
+| `48` | Brouillard givrant | Fog depositing rime |
+| `49` | Brouillard givrant | Fog depositing rime |
+| `50` | Bruine faible | Slight drizzle |
+| `51` | Bruine faible | Slight drizzle |
+| `52` | Bruine modérée | Moderate drizzle |
+| `53` | Bruine modérée | Moderate drizzle |
+| `54` | Bruine forte | Heavy drizzle |
+| `55` | Bruine forte | Heavy drizzle |
+| `56` | Bruine verglaçante faible | Slight freezing drizzle |
+| `57` | Bruine verglaçante | Freezing drizzle |
+| `58` | Bruine et pluie faibles | Slight drizzle and rain |
+| `59` | Bruine et pluie | Drizzle and rain |
+| `60` | Pluie faible | Slight rain |
+| `61` | Pluie faible | Slight rain |
+| `62` | Pluie modérée | Moderate rain |
+| `63` | Pluie modérée | Moderate rain |
+| `64` | Pluie forte | Heavy rain |
+| `65` | Pluie forte | Heavy rain |
+| `66` | Pluie verglaçante faible | Slight freezing rain |
+| `67` | Pluie verglaçante | Freezing rain |
+| `68` | Pluie et neige mêlées faibles | Slight rain and snow |
+| `69` | Pluie et neige mêlées | Rain and snow |
+| `70` | Neige faible | Slight snow |
+| `71` | Neige faible | Slight snow |
+| `72` | Neige modérée | Moderate snow |
+| `73` | Neige modérée | Moderate snow |
+| `74` | Neige forte | Heavy snow |
+| `75` | Neige forte | Heavy snow |
+| `76` | Poudrin de glace | Diamond dust |
+| `77` | Neige en grains | Snow grains |
+| `78` | Cristaux de neige | Star-like snow crystals |
+| `79` | Granules de glace | Ice pellets |
+| `80` | Averses de pluie faibles | Slight rain showers |
+| `81` | Averses de pluie | Rain showers |
+| `82` | Averses de pluie violentes | Violent rain showers |
+| `83` | Averses de pluie et neige faibles | Slight rain and snow showers |
+| `84` | Averses de pluie et neige | Rain and snow showers |
+| `85` | Averses de neige faibles | Slight snow showers |
+| `86` | Averses de neige | Snow showers |
+| `87` | Averses de grésil faibles | Slight snow pellet showers |
+| `88` | Averses de grésil | Snow pellet showers |
+| `89` | Averses de grêle faibles | Slight hail showers |
+| `90` | Averses de grêle | Hail showers |
+| `91` | Pluie faible après orage | Slight rain after thunderstorm |
+| `92` | Pluie après orage | Rain after thunderstorm |
+| `93` | Neige faible après orage | Slight snow after thunderstorm |
+| `94` | Neige après orage | Snow after thunderstorm |
+| `95` | Orage | Thunderstorm |
+| `96` | Orage avec grêle | Thunderstorm with hail |
+| `97` | Orage fort | Heavy thunderstorm |
+| `98` | Orage avec tempête de poussière | Thunderstorm with duststorm |
+| `99` | Orage fort avec grêle | Heavy thunderstorm with hail |
+| `nebulosite_0` | Ciel clair | Clear sky |
+| `nebulosite_1` | Peu nuageux | Few clouds |
+| `nebulosite_2` | Peu nuageux | Few clouds |
+| `nebulosite_3` | Nuageux | Cloudy |
+| `nebulosite_4` | Nuageux | Cloudy |
+| `nebulosite_5` | Nuageux | Cloudy |
+| `nebulosite_6` | Très nuageux | Very cloudy |
+| `nebulosite_7` | Très nuageux | Very cloudy |
+| `nebulosite_8` | Couvert | Overcast |
+| `nebulosite_9` | Ciel invisible | Sky obscured |
+
+</details>
+
+<details>
+<summary><b>Neige en surface</b> (9 états)</summary>
+
+`sensor.{station}_neige_en_surface` : type de grains
+
+| Code | Français | English |
+|---|---|---|
+| `1` | Neige fraîche | New snow |
+| `2` | Particules reconnaissables | Decomposing and fragmented particles |
+| `3` | Grains fins | Rounded grains |
+| `4` | Faces planes | Faceted crystals |
+| `5` | Gobelets | Depth hoar |
+| `6` | Grains ronds | Melt forms |
+| `7` | Croûtes | Crusts |
+| `8` | Givre de surface | Surface hoar |
+| `9` | Neige roulée | Graupel |
+
+</details>
 
 ## 🤖 Exemples d'automatisations
 
