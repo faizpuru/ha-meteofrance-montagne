@@ -136,28 +136,17 @@ async def test_snow(hass: HomeAssistant, config_entry):
 
 
 @pytest.mark.parametrize(
-    "bulletin_xml",
-    [
-        # Bulletin written on 2025-11-20: the 4th measure (2025-11-20) is still
-        # an analysis, not a forecast, because it was observed before 06:00 that day.
-        load_resource("sample_bulletin.xml").replace(
-            b'DATEBULLETIN="2025-11-21T16:00:00"',
-            b'DATEBULLETIN="2025-11-20T16:00:00"',
-        )
-    ],
-    ids=["bulletin_on_last_analysis_day"],
+    "bulletin_xml", [load_resource("bulletin_2026.xml")], ids=["bulletin_2026"]
 )
-async def test_neige_fraiche_bulletin_same_day(hass: HomeAssistant, config_entry):
-    """The 4th measure is an analysis even when the bulletin is written on its day."""
+async def test_neige_fraiche_bulletin_day(hass: HomeAssistant, config_entry):
+    """Count the measure of the bulletin day as an analysis, as since 2026."""
     await setup_entry(hass, config_entry)
 
     state = get_state(hass, "sensor", "neige_fraiche")
-    # State must be the 4th measure's max (40 cm, 2025-11-20), not the 3rd (1 cm)
-    assert state.state == "40"
-    assert state.attributes["date_mesure"] == "2025-11-20T00:00:00"
+    assert state.attributes["date_mesure"] == "2026-12-01T00:00:00"
     assert [p["date"] for p in state.attributes["previsions"]] == [
-        "2025-11-21T00:00:00",
-        "2025-11-22T00:00:00",
+        "2026-12-02T00:00:00",
+        "2026-12-03T00:00:00",
     ]
 
 

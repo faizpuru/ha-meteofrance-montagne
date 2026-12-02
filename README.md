@@ -186,12 +186,12 @@ Pour chaque massif configuré, l'intégration crée **12 sensors**, **1 binary s
 - Structure identique au sensor Nord, avec données spécifiques au versant sud
 
 #### 5. Neige Fraîche (`sensor.{massif}_neige_fraiche`)
-- **État** : Neige tombée en 24h lors de la dernière analyse, valeur haute de la fourchette (en cm). Chaque mesure couvre 24h, de 06h UTC à 06h UTC le lendemain.
+- **État** : Neige tombée en 24h lors de la dernière analyse, valeur haute de la fourchette (en cm). Chaque mesure couvre les 24h qui précèdent 06h UTC le jour indiqué : celle du jour du bulletin est déjà observée.
 - **Classe** : Distance (CENTIMETERS)
 - **Attributs** :
   - `min_cm` : Valeur basse de la fourchette de la dernière analyse
   - `date_mesure` : Date de la dernière analyse
-  - `previsions` : Neige fraîche prévue pour le jour du bulletin et le lendemain (même format que `mesures`)
+  - `previsions` : Neige fraîche prévue pour le lendemain et le surlendemain du bulletin (même format que `mesures`)
   - `altitude_mesure_m` : Altitude de mesure
   - `mesures` : Liste des cumuls de neige fraîche (4 analyses puis 2 prévisions)
     ```json

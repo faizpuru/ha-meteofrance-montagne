@@ -219,21 +219,16 @@ def _enneigement_attrs(orientation: str) -> Callable[[Bulletin], dict[str, Any]]
     return attrs_fn
 
 
-_NEIGE_FRAICHE_ANALYSE_COUNT = 4
-
-
 def _neige_fraiche_split(
     bulletin: Bulletin,
 ) -> tuple[list[NeigeFraicheJour], list[NeigeFraicheJour]]:
     """Split the 24h fresh snow measures into analyses and forecasts.
 
-    The bulletin contains 6 measures: the first 4 are analysed values and
-    the last 2 are forecasts. The spec does not mark individual entries, but
-    the BSH history (observations only) confirms the boundary: the entry
-    dated on the bulletin day is an analysis, not a forecast.
+    The spec lists 4 analyses then 2 forecasts. Each measure covers 24h up to
+    06 UTC on its date, so the one of the bulletin day is already observed.
     """
     mesures = list(bulletin.neige_fraiche.mesures)
-    return mesures[:_NEIGE_FRAICHE_ANALYSE_COUNT], mesures[_NEIGE_FRAICHE_ANALYSE_COUNT:]
+    return mesures[:4], mesures[4:]
 
 
 def _mesure_attrs(mesure: NeigeFraicheJour) -> dict[str, Any]:
