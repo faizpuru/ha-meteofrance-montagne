@@ -50,7 +50,7 @@ class MeteoFranceMontagneAvisSensor(MeteoFranceMontagneEntity, BinarySensorEntit
     @property
     def is_on(self) -> bool | None:
         """Return true when a warning is issued."""
-        if (avis := self._avis) is None:
+        if (avis := self._avis) is None or self.coordinator.bulletin_expired():
             return None
         return bool(avis)
 
@@ -59,4 +59,4 @@ class MeteoFranceMontagneAvisSensor(MeteoFranceMontagneEntity, BinarySensorEntit
         """Return the warning text."""
         if (avis := self._avis) is None:
             return {}
-        return {"avis": avis}
+        return {"avis": avis, "bulletin_expire": self.coordinator.bulletin_expired()}

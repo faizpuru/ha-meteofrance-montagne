@@ -214,9 +214,9 @@ async def test_observations_down(
 
     assert station_entry.state is ConfigEntryState.LOADED
     massif = er.async_get(hass).async_get_entity_id(
-        "sensor", DOMAIN, f"{STATION_MASSIF_ID}_risque_max"
+        "sensor", DOMAIN, f"{STATION_MASSIF_ID}_enneigement_nord"
     )
-    assert hass.states.get(massif).state == "3"
+    assert hass.states.get(massif).state == "600"
     assert get_state(hass, "hauteur_neige").state == STATE_UNAVAILABLE
 
     aioclient_mock.clear_requests()
@@ -337,9 +337,9 @@ async def test_reconfigure_uncheck_station(hass: HomeAssistant, station_entry):
     assert get_state(hass, "hauteur_neige") is None
     assert hass.states.get(
         er.async_get(hass).async_get_entity_id(
-            "sensor", DOMAIN, f"{STATION_MASSIF_ID}_risque_max"
+            "sensor", DOMAIN, f"{STATION_MASSIF_ID}_enneigement_nord"
         )
-    ).state == "3"
+    ).state == "600"
 
 
 @pytest.mark.usefixtures("mock_nivo")

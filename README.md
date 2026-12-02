@@ -102,10 +102,12 @@ Pour chaque massif configuré, l'intégration crée **12 sensors**, **1 binary s
 
 Les attributs de texte (commentaires, analyse de la stabilité, qualité de la neige…) gardent les retours à la ligne du bulletin, qui séparent ses paragraphes et ses listes. Les états tiennent sur une ligne.
 
+Météo-France ne publie pas de bulletin tous les jours, surtout en début de saison : l'API renvoie alors le dernier bulletin publié. Les entités du massif ont un attribut `bulletin_expire`, à `true` une fois sa validité passée ; le risque et l'avis de risque fort n'ont alors plus de valeur, les autres données (enneigement, neige fraîche, textes) restent celles du dernier bulletin.
+
 Les capteurs à liste de valeurs (risque, stabilité, météo, temps observé, neige en surface) ont pour état le code de Météo-France, que Home Assistant affiche traduit. Dans une automatisation, comparez le code (`"61"`) ; dans un message, affichez le texte avec `state_translated()`. Les codes et leurs libellés sont listés dans [États des capteurs à liste de valeurs](#-états-des-capteurs-à-liste-de-valeurs).
 
 #### 1. Risque Avalanche (`sensor.{massif}_risque_avalanche`)
-- **État** : Niveau de risque sur l'échelle européenne, de `1` à `5`. L'interface l'affiche en texte (Faible, Limité, Marqué, Fort, Très fort).
+- **État** : Niveau de risque sur l'échelle européenne, de `1` à `5`. L'interface l'affiche en texte (Faible, Limité, Marqué, Fort, Très fort). Sans valeur une fois la validité du bulletin passée (`date_validite`), tant qu'aucun nouveau bulletin n'est publié.
 - **Image** : Pictogramme officiel du niveau de risque
 - **Attributs** :
   - `risque_max_valeur` : Niveau numérique (1-5)
@@ -159,7 +161,7 @@ Les capteurs à liste de valeurs (risque, stabilité, météo, temps observé, n
   - `last_update` : Date du bulletin
 
 #### 2. Risque Avalanche Prévision (`sensor.{massif}_risque_avalanche_prevision`)
-- **État** : Niveau de risque prévu, de `1` à `5`, affiché en texte dans l'interface
+- **État** : Niveau de risque prévu, de `1` à `5`, affiché en texte dans l'interface. Sans valeur une fois le jour prévu (`date_prevision`) passé.
 - **Image** : Pictogramme du niveau prévu
 - **Attributs** :
   - `risque_max_valeur` : Niveau numérique (1-5)
@@ -252,7 +254,7 @@ Ces 5 capteurs donnent la valeur de la prochaine échéance à venir parmi les 4
 ### 🚨 Binary sensor
 
 #### Avis de risque fort (`binary_sensor.{massif}_avis_de_risque_fort`)
-- **État** : `on` quand Météo-France émet un avis de fort ou de très fort risque d'avalanche, `off` sinon. Sans valeur hors saison.
+- **État** : `on` quand Météo-France émet un avis de fort ou de très fort risque d'avalanche, `off` sinon. Sans valeur hors saison, ou une fois la validité du bulletin passée.
 - **Attributs** :
   - `avis` : Texte de l'avis
 
