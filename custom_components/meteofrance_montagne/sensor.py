@@ -63,6 +63,16 @@ from .entity import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# States of the ENUM sensors: the codes of Météo-France, translated by Home Assistant
+SITUATION_OPTIONS = list(AVALANCHE_SITUATIONS)
+WEATHER_OPTIONS = [str(code) for code in WEATHER_CONDITIONS]
+GRAIN_OPTIONS = [str(code) for code in SNOW_GRAINS]
+# The observed weather, else the cloud cover in octas, whose codes overlap
+SKY_PREFIX = "nebulosite_"
+TEMPS_OBSERVE_OPTIONS = [str(code) for code in PRESENT_WEATHER] + [
+    f"{SKY_PREFIX}{octas}" for octas in SKY_CONDITIONS
+]
+
 
 def _clean_text(value: str | None) -> str:
     """Tidy a text from the bulletin, keeping its paragraphs and lists."""
@@ -348,7 +358,7 @@ def _temps_sensible(bulletin: Bulletin) -> StateType:
     echeance = _prochaine_echeance(bulletin)
     if echeance is None or (code := echeance.temps_sensible) is None:
         return None
-    return WEATHER_CONDITIONS.get(code, code)
+    return _option(WEATHER_OPTIONS, code)
 
 
 def _meteo_attrs(bulletin: Bulletin) -> dict[str, Any]:
@@ -373,9 +383,7 @@ def _situation(bulletin: Bulletin) -> str | None:
 
 
 def _stabilite_value(bulletin: Bulletin) -> StateType:
-    if (situation_type := _situation(bulletin)) is None:
-        return None
-    return AVALANCHE_SITUATIONS.get(situation_type, situation_type)
+    return _option(SITUATION_OPTIONS, _situation(bulletin))
 
 
 def _stabilite_picture(bulletin: Bulletin) -> str | None:
@@ -464,6 +472,8 @@ SENSOR_TYPES: tuple[MeteoFranceMontagneSensorEntityDescription, ...] = (
         key="meteo",
         translation_key="meteo",
         icon="mdi:weather-windy",
+        device_class=SensorDeviceClass.ENUM,
+        options=WEATHER_OPTIONS,
         # Weather condition of the next forecast step
         value_fn=_temps_sensible,
         attrs_fn=_meteo_attrs,
@@ -523,6 +533,8 @@ SENSOR_TYPES: tuple[MeteoFranceMontagneSensorEntityDescription, ...] = (
         key="stabilite",
         translation_key="stabilite",
         icon="mdi:layers",
+        device_class=SensorDeviceClass.ENUM,
+        options=SITUATION_OPTIONS,
         value_fn=_stabilite_value,
         picture_fn=_stabilite_picture,
         attrs_fn=_stabilite_attrs,
@@ -540,6 +552,16 @@ SENSOR_TYPES: tuple[MeteoFranceMontagneSensorEntityDescription, ...] = (
 )
 
 
+def _option(options: list[str], code: int | str | None) -> str | None:
+    """Return the state of an ENUM sensor, None for a code it does not know."""
+    if code is None:
+        return None
+    if (state := str(code)) not in options:
+        _LOGGER.debug("Unknown code %s, not among the states %s", code, options)
+        return None
+    return state
+
+
 def _code_text(texts: dict[int, str], code: int | None) -> str | None:
     """Return the text of a code of the nivo file, None when not observed."""
     return None if code is None else texts.get(code)
@@ -547,9 +569,11 @@ def _code_text(texts: dict[int, str], code: int | None) -> str | None:
 
 def _temps_observe(observation: Observation) -> StateType:
     """Return the observed weather, the sky when nothing is falling."""
-    if (weather := _code_text(PRESENT_WEATHER, observation.temps_present)) is not None:
+    if (weather := _option(TEMPS_OBSERVE_OPTIONS, observation.temps_present)) is not None:
         return weather
-    return _code_text(SKY_CONDITIONS, observation.nebulosite)
+    if (octas := observation.nebulosite) is None:
+        return None
+    return _option(TEMPS_OBSERVE_OPTIONS, f"{SKY_PREFIX}{octas}")
 
 
 def _nebulosite_pct(observation: Observation) -> int | None:
@@ -627,6 +651,8 @@ STATION_SENSOR_TYPES: tuple[MeteoFranceMontagneStationSensorEntityDescription, .
         key="temps_observe",
         translation_key="temps_observe",
         icon="mdi:weather-partly-snowy",
+        device_class=SensorDeviceClass.ENUM,
+        options=TEMPS_OBSERVE_OPTIONS,
         value_fn=_temps_observe,
         attrs_fn=lambda observation: {
             "code_temps_present": observation.temps_present,
@@ -663,7 +689,9 @@ STATION_SENSOR_TYPES: tuple[MeteoFranceMontagneStationSensorEntityDescription, .
         key="neige_surface",
         translation_key="neige_surface",
         icon="mdi:snowflake-variant",
-        value_fn=lambda observation: _code_text(SNOW_GRAINS, observation.grain_surface),
+        device_class=SensorDeviceClass.ENUM,
+        options=GRAIN_OPTIONS,
+        value_fn=lambda observation: _option(GRAIN_OPTIONS, observation.grain_surface),
         attrs_fn=lambda observation: {
             # Between the surface and 10 cm below
             "grains_sous_surface": _code_text(SNOW_GRAINS, observation.grain_sous_surface),

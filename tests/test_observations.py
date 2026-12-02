@@ -79,7 +79,7 @@ async def test_station_sensors(hass: HomeAssistant, station_entry):
     assert state.attributes["neige_fraiche_altitude_cm"] is None
 
     state = get_state(hass, "temps_observe")
-    assert state.state == "Neige modérée"
+    assert state.state == "73"
     assert state.attributes["code_temps_present"] == 73
     assert state.attributes["nebulosite_pct"] == 100
 
@@ -103,7 +103,7 @@ async def test_station_sensors(hass: HomeAssistant, station_entry):
     assert state.attributes["chasse_neige"] is None
 
     state = get_state(hass, "neige_surface")
-    assert state.state == "Neige fraîche"
+    assert state.state == "1"
     assert state.attributes["grains_sous_surface"] == "Neige roulée"
     assert state.attributes["masse_volumique_kg_m3"] == 80
 
@@ -128,7 +128,11 @@ async def test_station_sensors(hass: HomeAssistant, station_entry):
 
 @pytest.mark.parametrize(
     ("weather", "cloud_cover", "expected", "percent"),
-    [("0", "8", "Couvert", 100), ("2", "3", "Nuageux", 38), ("0", "9", "Ciel invisible", None)],
+    [
+        ("0", "8", "nebulosite_8", 100),
+        ("2", "3", "nebulosite_3", 38),
+        ("0", "9", "nebulosite_9", None),
+    ],
 )
 async def test_temps_observe_sky(
     hass: HomeAssistant,

@@ -102,6 +102,8 @@ Pour chaque massif configuré, l'intégration crée **12 sensors**, **1 binary s
 
 Les attributs de texte (commentaires, analyse de la stabilité, qualité de la neige…) gardent les retours à la ligne du bulletin, qui séparent ses paragraphes et ses listes. Les états tiennent sur une ligne.
 
+Les capteurs à liste de valeurs (risque, stabilité, météo, temps observé, neige en surface) ont pour état le code de Météo-France, que Home Assistant affiche traduit. Dans une automatisation, comparez le code (`"61"`) ; dans un message, affichez le texte avec `state_translated()`.
+
 #### 1. Risque Avalanche (`sensor.{massif}_risque_avalanche`)
 - **État** : Niveau de risque sur l'échelle européenne, de `1` à `5`. L'interface l'affiche en texte (Faible, Limité, Marqué, Fort, Très fort).
 - **Image** : Pictogramme officiel du niveau de risque
@@ -206,7 +208,7 @@ Les attributs de texte (commentaires, analyse de la stabilité, qualité de la n
   - `last_update`
 
 #### 6. Météo (`sensor.{massif}_meteo`)
-- **État** : Temps sensible de la prochaine échéance (ex. « Neige faible »), sans valeur une fois les 4 échéances passées
+- **État** : Code du temps sensible de la prochaine échéance, affiché traduit (ex. `61`, « Neige faible »), sans valeur une fois les 4 échéances passées
 - **Attributs** :
   - `date_echeance` : Échéance utilisée pour l'état
   - `altitude_vent_1_m`, `altitude_vent_2_m` : Altitudes de référence pour le vent
@@ -227,7 +229,7 @@ Ces 5 capteurs donnent la valeur de la prochaine échéance à venir parmi les 4
 | Vent haut | `sensor.{massif}_vent_haut` | km/h | `direction`, `altitude_m`, `date_echeance` |
 
 #### 7. Stabilité du Manteau Neigeux (`sensor.{massif}_stabilite_du_manteau_neigeux`)
-- **État** : Situation avalancheuse typique principale (SAT)
+- **État** : Code de la situation avalancheuse typique principale (SAT), de `1` à `6`, affiché traduit (ex. `1`, « Neige fraîche »)
 - **Image** : Pictogramme de la situation
 - **Attributs** :
   - `titre` : Titre de la section stabilité
@@ -278,13 +280,13 @@ Tous les sensors ont les attributs :
 |---|---|---|
 | `sensor.{station}_hauteur_de_neige` | Hauteur de neige au sol (cm) | `hauteur_neige_altitude_cm` : estimation de l'observateur plus haut |
 | `sensor.{station}_neige_fraiche_24_h` | Neige fraîche tombée en 24 h, mesurée le matin (cm) | `neige_fraiche_altitude_cm` : estimation de l'observateur plus haut |
-| `sensor.{station}_temps_observe` | Phénomène en cours (Neige modérée, Brouillard…), sinon état du ciel (Ciel clair, Nuageux, Couvert…) | `code_temps_present` (code OMM), `nebulosite_octas`, `nebulosite_pct` |
+| `sensor.{station}_temps_observe` | Code OMM du phénomène en cours (`73`, « Neige modérée »), sinon nébulosité en octas (`nebulosite_8`, « Couvert »), affichés traduits | `code_temps_present` (code OMM), `nebulosite_octas`, `nebulosite_pct` |
 | `sensor.{station}_precipitations_24_h` | Précipitations tombées en 24 h, pluie et neige fondue (mm) | |
 | `sensor.{station}_temperature` | Température de l'air (°C) | `temperature_min_24h`, `temperature_max_24h` |
 | `sensor.{station}_humidite` | Humidité relative (%) | `point_rosee` (°C) |
 | `sensor.{station}_temperature_de_surface_de_la_neige` | Température de surface de la neige (°C) | |
 | `sensor.{station}_vent` | Vent observé à la station | `direction` (degrés), `vent_altitude_force_ms`, `vent_altitude_direction`, `chasse_neige` |
-| `sensor.{station}_neige_en_surface` | Type de grains en surface (Neige fraîche, Grains fins, Croûtes…) | `grains_sous_surface` (jusqu'à −10 cm), `masse_volumique_kg_m3` |
+| `sensor.{station}_neige_en_surface` | Code du type de grains en surface, de `1` à `9`, affiché traduit (`1`, « Neige fraîche ») | `grains_sous_surface` (jusqu'à −10 cm), `masse_volumique_kg_m3` |
 | `sensor.{station}_risque_avalanche_observe` | Risque estimé par l'observateur, de `1` à `5` | |
 
 Une valeur que l'observateur n'a pas relevée reste vide. Le risque observé est l'avis de l'observateur sur place, pas celui du bulletin.
@@ -349,7 +351,7 @@ cards:
 
   - type: markdown
     content: >
-      **Stabilité :** {{ states('sensor.aravis_stabilite_du_manteau_neigeux') }}
+      **Stabilité :** {{ state_translated('sensor.aravis_stabilite_du_manteau_neigeux') }}
 
       **Qualité :** {{ state_attr('sensor.aravis_qualite_de_la_neige', 'texte_complet') }}
 ```
