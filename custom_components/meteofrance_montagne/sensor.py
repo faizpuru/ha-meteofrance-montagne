@@ -66,7 +66,8 @@ _LOGGER = logging.getLogger(__name__)
 
 def _clean_text(value: str | None) -> str:
     """Tidy a text from the bulletin, keeping its paragraphs and lists."""
-    text = "\n".join(line.strip() for line in (value or "").splitlines())
+    # Single spaces inside each line
+    text = "\n".join(" ".join(line.split()) for line in (value or "").splitlines())
     # At most one blank line between paragraphs
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
