@@ -53,7 +53,10 @@ async def test_risque(hass: HomeAssistant, config_entry):
     ]
     assert state.attributes["pentes_dangereuses_E"] is True
     assert state.attributes["pentes_dangereuses_N"] is False
-    assert "\n" not in state.attributes["resume"]
+    assert state.attributes["resume"] == (
+        "Départs spontanés : Nombreux départs pendant les chutes puis au soleil\n"
+        "Déclenchements skieurs : Nombreuses plaques friables facilement déclenchables"
+    )
 
     state = get_state(hass, "sensor", "risque_prevision")
     assert state.state == "3"
@@ -395,3 +398,26 @@ async def test_neige_fraiche_pluie(hass: HomeAssistant, config_entry):
         None,
         None,
     ]
+
+
+@pytest.mark.parametrize(
+    "bulletin_xml", [load_resource("bulletin_2026.xml")], ids=["bulletin_2026"]
+)
+async def test_text_line_breaks(hass: HomeAssistant, config_entry):
+    """Keep the paragraphs of the texts in the attributes, not in the states."""
+    await setup_entry(hass, config_entry)
+
+    state = get_state(hass, "sensor", "stabilite")
+    assert (
+        "semaine dernière.\n\nDéclenchements provoqués :\nPeu probable : "
+        in state.attributes["texte"]
+    )
+
+    state = get_state(hass, "sensor", "qualite_neige")
+    assert state.state == (
+        "Enneigement : Enneigement encore peu épais avec de nombreux cailloux et "
+        "sans pentes réellement skiables."
+    )
+    assert state.attributes["texte_complet"].startswith(
+        "Enneigement :\nEnneigement encore peu épais"
+    )
