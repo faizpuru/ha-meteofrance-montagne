@@ -1,4 +1,7 @@
 """Tests for the Météo-France Montagne entities."""
+import json
+from pathlib import Path
+
 import pytest
 from homeassistant.components.image import async_get_image
 from homeassistant.const import ATTR_ATTRIBUTION, ATTR_UNIT_OF_MEASUREMENT, STATE_UNKNOWN
@@ -9,6 +12,12 @@ from meteofrance_montagne import MeteoFranceMontagneOffSeason
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.meteofrance_montagne.const import DOMAIN
+from custom_components.meteofrance_montagne.sensor import (
+    GRAIN_OPTIONS,
+    SITUATION_OPTIONS,
+    TEMPS_OBSERVE_OPTIONS,
+    WEATHER_OPTIONS,
+)
 
 from .conftest import MASSIF_ID, PNG, load_resource
 
@@ -128,8 +137,10 @@ async def test_snow(hass: HomeAssistant, config_entry):
         "pluie_mm",
     }
 
+    # The code of the situation, translated by Home Assistant
     state = get_state(hass, "sensor", "stabilite")
-    assert state.state == "Neige fraîche"
+    assert state.state == "1"
+    assert state.attributes["options"] == ["1", "2", "3", "4", "5", "6"]
     assert state.attributes["titre"] == "Manteau neigeux récent encore instable"
     assert state.attributes["texte"].startswith("Déclenchements provoqués")
     assert state.attributes["situations"] == [
@@ -227,7 +238,7 @@ async def test_meteo(hass: HomeAssistant, config_entry, freezer):
     await setup_entry(hass, config_entry)
 
     state = get_state(hass, "sensor", "meteo")
-    assert state.state == "Neige faible"
+    assert state.state == "61"
     assert state.attributes["date_echeance"] == "2025-11-22T06:00:00"
     assert state.attributes["commentaire"] == (
         "Températures très froides le matin malgré le soleil !"
@@ -249,7 +260,7 @@ async def test_meteo(hass: HomeAssistant, config_entry, freezer):
                 "mer_nuages": STATE_UNKNOWN,
                 "vent_bas": "45",
                 "vent_haut": "85",
-                "meteo": "Neige faible",
+                "meteo": "61",
                 "date_echeance": "2025-11-22T06:00:00",
             },
         ),
@@ -262,7 +273,7 @@ async def test_meteo(hass: HomeAssistant, config_entry, freezer):
                 "mer_nuages": STATE_UNKNOWN,
                 "vent_bas": "35",
                 "vent_haut": "55",
-                "meteo": "Clair",
+                "meteo": "0",
                 "date_echeance": "2025-11-22T18:00:00",
             },
         ),
@@ -315,7 +326,7 @@ async def test_mer_nuages(hass: HomeAssistant, config_entry, freezer):
     freezer.move_to(BULLETIN_EVENING)
     await setup_entry(hass, config_entry)
 
-    assert get_state(hass, "sensor", "meteo").state == "Mer de nuages"
+    assert get_state(hass, "sensor", "meteo").state == "7"
     state = get_state(hass, "sensor", "mer_nuages")
     assert state.state == "1400"
     assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == "m"
@@ -421,3 +432,44 @@ async def test_text_line_breaks(hass: HomeAssistant, config_entry):
     assert state.attributes["texte_complet"].startswith(
         "Enneigement :\nEnneigement encore peu épais"
     )
+
+
+@pytest.mark.parametrize(
+    "bulletin_xml",
+    [
+        load_resource("sample_bulletin.xml").replace(
+            b'DATE="2025-11-22T06:00:00" FF1="45" DD1="NO" FF2="85" DD2="NO" ISO0="500" PLUIENEIGE="300" TEMPSSENSIBLE="61"',
+            b'DATE="2025-11-22T06:00:00" FF1="45" DD1="NO" FF2="85" DD2="NO" ISO0="500" PLUIENEIGE="300" TEMPSSENSIBLE="12"',
+        )
+    ],
+    ids=["unknown_code"],
+)
+async def test_meteo_unknown_code(hass: HomeAssistant, config_entry, freezer):
+    """Leave unknown a weather code missing from the states, keep it in the steps."""
+    freezer.move_to(BULLETIN_EVENING)
+    await setup_entry(hass, config_entry)
+
+    state = get_state(hass, "sensor", "meteo")
+    assert state.state == STATE_UNKNOWN
+    assert state.attributes["echeances"][0]["temps_sensible"] == 12
+
+
+@pytest.mark.parametrize("lang", ["fr", "en"])
+@pytest.mark.parametrize(
+    ("key", "options"),
+    [
+        ("stabilite", SITUATION_OPTIONS),
+        ("meteo", WEATHER_OPTIONS),
+        ("temps_observe", TEMPS_OBSERVE_OPTIONS),
+        ("neige_surface", GRAIN_OPTIONS),
+    ],
+)
+def test_enum_translations(lang, key, options):
+    """Translate every state of the ENUM sensors."""
+    path = (
+        Path(__file__).parents[1]
+        / "custom_components/meteofrance_montagne/translations"
+        / f"{lang}.json"
+    )
+    states = json.loads(path.read_text())["entity"]["sensor"][key]["state"]
+    assert list(states) == options
