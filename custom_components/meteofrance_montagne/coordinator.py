@@ -40,7 +40,7 @@ def parse_bulletin_time(value: str) -> datetime:
     return dt_util.as_utc(parsed)
 
 
-def _valid_until(bulletin: Bulletin) -> datetime | None:
+def valid_until(bulletin: Bulletin) -> datetime | None:
     """Return the end of the validity of a bulletin, None if unreadable."""
     try:
         return parse_bulletin_time(bulletin.date_validite)
@@ -114,24 +114,32 @@ class MeteoFranceMontagneDataUpdateCoordinator(DataUpdateCoordinator[MassifData]
     def bulletin_valid(self) -> bool:
         """Return True while the bulletin in memory is valid."""
         bulletin = self.data.bulletin if self.data else None
-        valid_until = _valid_until(bulletin) if bulletin else None
-        return valid_until is not None and dt_util.utcnow() < valid_until
+        end = valid_until(bulletin) if bulletin else None
+        return end is not None and dt_util.utcnow() < end
+
+    def bulletin_expired(self) -> bool:
+        """Return True once the validity of the bulletin in memory is over.
+
+        Météo-France keeps serving its last bulletin on the days it publishes none.
+        """
+        bulletin = self.data.bulletin if self.data else None
+        end = valid_until(bulletin) if bulletin else None
+        return end is not None and dt_util.utcnow() >= end
 
     def _schedule_expiry(self, bulletin: Bulletin | None) -> None:
-        """Update the entities when the bulletin expires, if updates fail by then."""
+        """Update the entities when the bulletin expires."""
         self._cancel_expiry()
-        if bulletin and (valid_until := _valid_until(bulletin)):
+        if bulletin and (end := valid_until(bulletin)):
             self._unsub_expiry = async_track_point_in_utc_time(
-                self.hass, self._async_bulletin_expired, valid_until
+                self.hass, self._async_bulletin_expired, end
             )
 
     @callback
     def _async_bulletin_expired(self, _now: datetime) -> None:
-        """Make the entities unavailable once the kept bulletin expired."""
+        """Hide the expired risk, or make the entities unavailable if updates fail."""
         self._unsub_expiry = None
-        # Failed updates in a row do not notify the entities
-        if not self.last_update_success:
-            self.async_update_listeners()
+        # Neither failed updates in a row nor the next hourly one notify them in time
+        self.async_update_listeners()
 
     def _cancel_expiry(self) -> None:
         if self._unsub_expiry:

@@ -134,6 +134,12 @@ def nivo_file() -> bytes:
     return gzip.compress(load_resource("nivo_sample.csv"))
 
 
+@pytest.fixture(autouse=True)
+def bulletin_valid(freezer) -> None:
+    """Run the tests while the sample bulletin is valid, unless they move the time."""
+    freezer.move_to("2025-11-21T18:00:00+01:00")
+
+
 @pytest.fixture
 def mock_nivo(aioclient_mock, freezer) -> Generator:
     """Publish the sample nivo file for 2026, and no file for 2025, the day after."""

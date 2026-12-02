@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
 import logging
 import re
 from typing import Any
@@ -53,6 +54,7 @@ from .coordinator import (
     MassifData,
     MeteoFranceNivoDataUpdateCoordinator,
     parse_bulletin_time,
+    valid_until,
 )
 from .entity import (
     MeteoFranceMontagneEntity,
@@ -170,6 +172,14 @@ def _risque_attrs(bulletin: Bulletin) -> dict[str, Any]:
     ]
 
     return attrs
+
+
+def _end_of_day(value: str) -> datetime | None:
+    """Return the end of a day of the bulletin, None if unreadable."""
+    try:
+        return parse_bulletin_time(value) + timedelta(days=1)
+    except ValueError:
+        return None
 
 
 def _risque_j2_attrs(bulletin: Bulletin) -> dict[str, Any]:
@@ -414,6 +424,8 @@ class MeteoFranceMontagneSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[Bulletin], StateType]
     attrs_fn: Callable[[Bulletin], dict[str, Any]]
     picture_fn: Callable[[Bulletin], str | None] = lambda bulletin: None
+    # End of the validity of the state, None when it does not expire
+    expires_fn: Callable[[Bulletin], datetime | None] | None = None
 
 SENSOR_TYPES: tuple[MeteoFranceMontagneSensorEntityDescription, ...] = (
     MeteoFranceMontagneSensorEntityDescription(
@@ -423,6 +435,7 @@ SENSOR_TYPES: tuple[MeteoFranceMontagneSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=AVALANCHE_RISK_LEVELS,
         value_fn=lambda bulletin: _risk_level(bulletin.risque.risque_max),
+        expires_fn=valid_until,
         picture_fn=lambda bulletin: _risk_picture(bulletin.risque.risque_max),
         attrs_fn=_risque_attrs,
     ),
@@ -433,6 +446,7 @@ SENSOR_TYPES: tuple[MeteoFranceMontagneSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=AVALANCHE_RISK_LEVELS,
         value_fn=lambda bulletin: _risk_level(bulletin.risque.estimation_j2.risque_max),
+        expires_fn=lambda bulletin: _end_of_day(bulletin.risque.estimation_j2.date),
         picture_fn=lambda bulletin: _risk_picture(bulletin.risque.estimation_j2.risque_max),
         attrs_fn=_risque_j2_attrs,
     ),
@@ -796,14 +810,21 @@ class MeteoFranceMontagneSensor(MeteoFranceMontagneEntity, SensorEntity):
     @property
     def native_value(self) -> StateType:
         """Return the state of the sensor."""
-        if (data := self._bulletin) is None:
+        if (data := self._bulletin) is None or self._expired(data):
             return None
         return self.entity_description.value_fn(data)
+
+    def _expired(self, bulletin: Bulletin) -> bool:
+        """Return True once the state is past its validity."""
+        # Never show an expired risk as the current one
+        expires_fn = self.entity_description.expires_fn
+        end = expires_fn(bulletin) if expires_fn else None
+        return end is not None and dt_util.utcnow() >= end
 
     @property
     def entity_picture(self) -> str | None:
         """Return the entity picture."""
-        if (data := self._bulletin) is None:
+        if (data := self._bulletin) is None or self._expired(data):
             return None
         return self.entity_description.picture_fn(data)
 
@@ -816,7 +837,10 @@ class MeteoFranceMontagneSensor(MeteoFranceMontagneEntity, SensorEntity):
             return {}
         if data.bulletin is None:
             return {"hors_saison": True, "message": data.message}
-        return self.entity_description.attrs_fn(data.bulletin)
+        return {
+            **self.entity_description.attrs_fn(data.bulletin),
+            "bulletin_expire": self.coordinator.bulletin_expired(),
+        }
 
 
 class MeteoFranceMontagneStationSensor(MeteoFranceMontagneStationEntity, SensorEntity):

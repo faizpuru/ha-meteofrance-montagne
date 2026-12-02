@@ -8,7 +8,7 @@ from homeassistant.config_entries import (
     ConfigEntryState,
     ConfigSubentry,
 )
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
@@ -130,6 +130,38 @@ async def test_keep_valid_bulletin(
     async_fire_time_changed(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert hass.states.get(risque).state == STATE_UNAVAILABLE
+
+
+
+@pytest.mark.usefixtures("mock_call_api")
+async def test_expired_bulletin(hass: HomeAssistant, config_entry, freezer):
+    """Hide the risk of a bulletin past its validity, still served by the API."""
+    freezer.move_to("2025-11-21T18:00:00+01:00")
+    await setup_entry(hass, config_entry)
+    registry = er.async_get(hass)
+
+    def state(platform: str, key: str):
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{MASSIF_ID}_{key}")
+        return hass.states.get(entity_id)
+
+    assert state("sensor", "risque_max").attributes["bulletin_expire"] is False
+
+    # Valid until 2025-11-22 18:00: updated at that time, before the next refresh
+    freezer.move_to("2025-11-22T18:30:00+01:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert state("sensor", "risque_max").state == STATE_UNKNOWN
+    assert state("sensor", "risque_max").attributes["bulletin_expire"] is True
+    assert "entity_picture" not in state("sensor", "risque_max").attributes
+    assert state("binary_sensor", "avis_risque_fort").state == STATE_UNKNOWN
+    # The forecast is for 2025-11-23, the other data stay
+    assert state("sensor", "risque_prevision").state == "3"
+    assert state("sensor", "enneigement_nord").state == "600"
+
+    freezer.move_to("2025-11-24T01:00:00+01:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert state("sensor", "risque_prevision").state == STATE_UNKNOWN
 
 
 async def test_setup_auth_failed(hass: HomeAssistant, config_entry, mock_call_api):
